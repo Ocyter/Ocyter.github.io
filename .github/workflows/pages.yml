@@ -1,12 +1,17 @@
 name: Deploy portfolio user site
 
+# The portfolio source lives in Ocyter/Ecommerce-Customer-Analysis and is published
+# at https://ocyter.github.io/Ecommerce-Customer-Analysis/. This workflow mirrors that
+# published site into this repository's root and deploys it, so the portfolio also
+# works at https://ocyter.github.io/ and https://ocyter.github.io/resume.html.
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -23,12 +28,34 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Mirror published portfolio into the site root
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/mirror
+          mkdir -p /tmp/mirror
+          cd /tmp/mirror
+          wget -q -r -l inf --no-parent -nH --cut-dirs=1 -p -e robots=off --wait=0.1 https://ocyter.github.io/Ecommerce-Customer-Analysis/
+          cd "$GITHUB_WORKSPACE"
+          cp -a /tmp/mirror/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Portfolio files are already in sync."
+          else
+            git commit -m "Sync portfolio site into user site root"
+            git push
+          fi
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
+
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
