@@ -62,19 +62,6 @@ jobs:
           head -c 4 "cv/$out" | grep -q '%PDF'
           echo "Saved cv/$out"
 
-      - name: Update Techlex tailored CV in /cv
-        run: |
-          set -euo pipefail
-          mkdir -p cv
-          page="https://tmpfiles.org/woAfmSiuF6at/osita-nwaigwe-cv-techlex-field-enumerator-data-collector.pdf"
-          out="Osita-Nwaigwe-CV-Techlex-Field-Enumerator-Data-Collector.pdf"
-          html=$(curl -sL --max-time 30 -H "User-Agent: Mozilla/5.0" "$page")
-          link=$(printf '%s' "$html" | grep -oE 'https://tmpfiles\.org/dl/[^"]+\.pdf' | head -n1)
-          test -n "$link"
-          curl -sL --max-time 60 -H "User-Agent: Mozilla/5.0" -o "cv/$out" "$link"
-          head -c 4 "cv/$out" | grep -q '%PDF'
-          echo "Saved cv/$out"
-
       - name: Commit site changes
         run: |
           set -euo pipefail
