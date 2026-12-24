@@ -35,8 +35,6 @@ jobs:
           rm -rf /tmp/mirror
           mkdir -p /tmp/mirror
           cd /tmp/mirror
-          # wget exits with code 8 when a linked URL returns an error; that is fine
-          # as long as the main pages arrive, so stop on every other error.
           rc=0
           wget -q -r -l inf --no-parent -nH --cut-dirs=1 -p -e robots=off --tries=2 --timeout=30 --wait=0.1 https://ocyter.github.io/Ecommerce-Customer-Analysis/ || rc=$?
           if [ "$rc" -ne 0 ] && [ "$rc" -ne 8 ]; then
@@ -51,24 +49,18 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           cp -a /tmp/mirror/. .
 
-      - name: Add tailored CV files to /cv
+      - name: Update CS-SUNN tailored CV in /cv
         run: |
           set -euo pipefail
           mkdir -p cv
-          fetch_cv() {
-            page="$1"
-            out="$2"
-            html=$(curl -sL --max-time 30 -H "User-Agent: Mozilla/5.0" "$page")
-            link=$(printf '%s' "$html" | grep -oE 'https://tmpfiles\.org/dl/[^"]+\.pdf' | head -n1)
-            test -n "$link"
-            curl -sL --max-time 60 -H "User-Agent: Mozilla/5.0" -o "cv/$out" "$link"
-            head -c 4 "cv/$out" | grep -q '%PDF'
-            echo "Saved cv/$out"
-          }
-          fetch_cv "https://tmpfiles.org/wkAVma97cLX1/osita-nwaigwe-cv-ace-strategy-data-analyst.pdf" "Osita-Nwaigwe-CV-ACE-Strategy-Data-Analyst.pdf"
-          fetch_cv "https://tmpfiles.org/wZAUmZ9Dcfsx/osita-nwaigwe-cv-cs-sunn-me-assistant.pdf" "Osita-Nwaigwe-CV-CS-SUNN-ME-Assistant.pdf"
-          fetch_cv "https://tmpfiles.org/wzASm09uch4a/osita-nwaigwe-cv-precision-development-research-associate.pdf" "Osita-Nwaigwe-CV-Precision-Development-Research-Associate.pdf"
-          fetch_cv "https://tmpfiles.org/whAPm09DcgPh/osita-nwaigwe-cv-tech-policy-advisory-research-analyst.pdf" "Osita-Nwaigwe-CV-Tech-Policy-Advisory-Research-Analyst.pdf"
+          page="https://tmpfiles.org/wkAemhQGZD4P/osita-nwaigwe-cv-cs-sunn-me-assistant.pdf"
+          out="Osita-Nwaigwe-CV-CS-SUNN-ME-Assistant.pdf"
+          html=$(curl -sL --max-time 30 -H "User-Agent: Mozilla/5.0" "$page")
+          link=$(printf '%s' "$html" | grep -oE 'https://tmpfiles\.org/dl/[^"]+\.pdf' | head -n1)
+          test -n "$link"
+          curl -sL --max-time 60 -H "User-Agent: Mozilla/5.0" -o "cv/$out" "$link"
+          head -c 4 "cv/$out" | grep -q '%PDF'
+          echo "Saved cv/$out"
 
       - name: Commit site changes
         run: |
