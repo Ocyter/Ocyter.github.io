@@ -50,13 +50,36 @@ jobs:
           echo "Mirrored $(find /tmp/mirror -type f | wc -l) files."
           cd "$GITHUB_WORKSPACE"
           cp -a /tmp/mirror/. .
+
+      - name: Add tailored CV files to /cv
+        run: |
+          set -euo pipefail
+          mkdir -p cv
+          fetch_cv() {
+            page="$1"
+            out="$2"
+            html=$(curl -sL --max-time 30 -H "User-Agent: Mozilla/5.0" "$page")
+            link=$(printf '%s' "$html" | grep -oE 'https://tmpfiles\.org/dl/[^"]+\.pdf' | head -n1)
+            test -n "$link"
+            curl -sL --max-time 60 -H "User-Agent: Mozilla/5.0" -o "cv/$out" "$link"
+            head -c 4 "cv/$out" | grep -q '%PDF'
+            echo "Saved cv/$out"
+          }
+          fetch_cv "https://tmpfiles.org/wkAVma97cLX1/osita-nwaigwe-cv-ace-strategy-data-analyst.pdf" "Osita-Nwaigwe-CV-ACE-Strategy-Data-Analyst.pdf"
+          fetch_cv "https://tmpfiles.org/wZAUmZ9Dcfsx/osita-nwaigwe-cv-cs-sunn-me-assistant.pdf" "Osita-Nwaigwe-CV-CS-SUNN-ME-Assistant.pdf"
+          fetch_cv "https://tmpfiles.org/wzASm09uch4a/osita-nwaigwe-cv-precision-development-research-associate.pdf" "Osita-Nwaigwe-CV-Precision-Development-Research-Associate.pdf"
+          fetch_cv "https://tmpfiles.org/whAPm09DcgPh/osita-nwaigwe-cv-tech-policy-advisory-research-analyst.pdf" "Osita-Nwaigwe-CV-Tech-Policy-Advisory-Research-Analyst.pdf"
+
+      - name: Commit site changes
+        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "Portfolio files are already in sync."
+            echo "Site files are already in sync."
           else
-            git commit -m "Sync portfolio site into user site root"
+            git commit -m "Sync portfolio site and tailored CV files"
             git push
           fi
 
